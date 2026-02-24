@@ -13,7 +13,8 @@ const LoginPage = () => {
   const [isDataSubmitted, setIsDataSubmitted] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
 
-  const { login } = useContext(AuthContext);
+  const { login, guestLogin } = useContext(AuthContext);
+
 
   const onSubmitHandler = (event) => {
     event.preventDefault();
@@ -43,8 +44,8 @@ const LoginPage = () => {
       />
 
       {/* -------- Flip Container -------- */}
-      <div className={`relative w-[320px] transition-all duration-700 ease-in-out [perspective:1000px] 
-        ${currState === "Login" ? "h-[370px]" : "h-[470px]"}`}>
+      <div className={`relative w-[380px] w-full max-w-[380px] transition-all duration-700 ease-in-out [perspective:1000px] 
+        ${currState === "Login" ? "h-[520px]" : "h-[660px]"}`}>
         {/* Inner flipping card */}
         <div
           className={`absolute inset-0 transition-transform duration-700 [transform-style:preserve-3d] 
@@ -53,7 +54,7 @@ const LoginPage = () => {
           {/* -------- Sign Up Form (Front) -------- */}
           <form
             onSubmit={onSubmitHandler}
-            className='absolute inset-0 border-2 bg-white/10 text-white border-gray-500 p-6 flex flex-col justify-center gap-5 rounded-lg shadow-lg backface-hidden h-full'
+            className='absolute inset-0 border-2 bg-white/10 text-white border-gray-500 p-8 flex flex-col justify-center gap-4 rounded-lg shadow-lg backface-hidden h-full overflow-y-auto'
           >
             <h2 className='font-medium text-2xl flex justify-between items-center'>
               Sign Up
@@ -116,6 +117,18 @@ const LoginPage = () => {
               Create Account
             </button>
 
+            <div className="flex justify-center text-sm text-gray-300">
+              <p>or</p>
+            </div>
+
+            <button
+              type="button"
+              onClick={guestLogin}
+              className='py-3 border border-violet-500 text-violet-400 rounded-md cursor-pointer hover:bg-violet-500/10 transition-colors'
+            >
+              One-Click Guest Login
+            </button>
+
             <div className='flex items-center gap-2 text-sm text-gray-400'>
               <input type="checkbox" checked={agreedToTerms}
                 onChange={(e) => setAgreedToTerms(e.target.checked)}
@@ -137,7 +150,7 @@ const LoginPage = () => {
           {/* -------- Login Form (Back) -------- */}
           <form
             onSubmit={onSubmitHandler}
-            className='absolute inset-0 border-2 bg-white/10 text-white border-gray-500 p-6 flex flex-col justify-center gap-5 rounded-lg shadow-lg [transform:rotateY(-180deg)] backface-hidden h-full'
+            className='absolute inset-0 border-2 bg-white/10 text-white border-gray-500 p-8 flex flex-col justify-center gap-4 rounded-lg shadow-lg [transform:rotateY(-180deg)] backface-hidden h-full overflow-y-auto'
           >
             <h2 className='font-medium text-2xl text-center'>Login</h2>
 
@@ -165,6 +178,18 @@ const LoginPage = () => {
               className='py-3 bg-gradient-to-r from-purple-400 to-violet-600 text-white rounded-md cursor-pointer'
             >
               Login Now
+            </button>
+
+            <div className="flex justify-center text-sm text-gray-300">
+              <p>or</p>
+            </div>
+
+            <button
+              type="button"
+              onClick={guestLogin}
+              className='py-3 border border-violet-500 text-violet-400 rounded-md cursor-pointer hover:bg-violet-500/10 transition-colors'
+            >
+              One-Click Guest Login
             </button>
 
             <p className='text-sm text-gray-300 text-center'>

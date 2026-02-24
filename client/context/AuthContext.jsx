@@ -33,26 +33,46 @@ export const AuthProvider = ({ children }) => {
 
     const login = async (state, credentials) => {
         try {
-            const {data} = await axios.post(`/api/auth/${state}`, credentials);
-            if(data.success){
+            const { data } = await axios.post(`/api/auth/${state}`, credentials);
+            if (data.success) {
                 setAuthUser(data.userData);
                 connectSocket(data.userData);
                 axios.defaults.headers.common["token"] = data.token;
                 setToken(data.token);
                 localStorage.setItem("token", data.token)
                 toast.success(data.message)
-            }else{
+            } else {
                 toast.error(data.message)
             }
         } catch (error) {
             toast.error(error.message)
         }
-        
+
     }
+
+    const guestLogin = async () => {
+        try {
+            const { data } = await axios.post('/api/auth/guest');
+            if (data.success) {
+                setAuthUser(data.userData);
+                connectSocket(data.userData);
+                axios.defaults.headers.common["token"] = data.token;
+                setToken(data.token);
+                localStorage.setItem("token", data.token)
+                toast.success(data.message)
+            } else {
+                toast.error(data.message)
+            }
+        } catch (error) {
+            toast.error("Guest Login failed");
+            console.error(error);
+        }
+    }
+
 
     // Logout funtion to handle user logout and socket disconnection
 
-    const logout =async () => {
+    const logout = async () => {
         localStorage.removeItem("token");
         setToken(null);
         setAuthUser(null);
@@ -66,8 +86,8 @@ export const AuthProvider = ({ children }) => {
 
     const updateProfile = async (body) => {
         try {
-            const {data} = await axios.put("/api/auth/update-profile", body);
-            if(data.success){
+            const { data } = await axios.put("/api/auth/update-profile", body);
+            if (data.success) {
                 setAuthUser(data.user);
                 toast.success("Profile updated successfully")
             }
@@ -82,13 +102,14 @@ export const AuthProvider = ({ children }) => {
         const newSocket = io(backendUrl, {
             query: {
                 userId: userData._id,
-            }});
-            newSocket.connect();
-            setSocket(newSocket);
+            }
+        });
+        newSocket.connect();
+        setSocket(newSocket);
 
-            newSocket.on("getOnlineUsers",(userIds)=>{
-                setOnlineUsers(userIds);
-            })
+        newSocket.on("getOnlineUsers", (userIds) => {
+            setOnlineUsers(userIds);
+        })
     }
     useEffect(() => {
         if (token) {
@@ -102,6 +123,7 @@ export const AuthProvider = ({ children }) => {
         onlineUsers,
         socket,
         login,
+        guestLogin,
         logout,
         updateProfile
     }

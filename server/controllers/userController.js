@@ -5,6 +5,8 @@ import bcrypt from 'bcryptjs'
 
 
 
+
+
 // Signup a new user
 export const signup = async (req, res) => {
     const { fullName, email, password, bio } = req.body;
@@ -14,7 +16,7 @@ export const signup = async (req, res) => {
         }
         const user = await User.findOne({ email });
         if (user) {
-            return res.json({ success: false, message: "Account already exists.Try logging in instead"  })
+            return res.json({ success: false, message: "Account already exists.Try logging in instead" })
         }
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
@@ -50,39 +52,65 @@ export const login = async (req, res) => {
         res.json({ success: true, userData, token, message: "Login successfull" })
     } catch (error) {
         console.log(error.message);
-        res.json({success: false, message: error.message})
-        
+        res.json({ success: false, message: error.message })
+
 
     }
 
 }
 
+// Guest Login
+export const guestLogin = async (req, res) => {
+    try {
+        const randomId = Math.random().toString(36).substring(2, 8);
+        const fullName = `Guest_${randomId}`;
+        const email = `guest_${randomId}@demo.com`;
+        const randomPassword = Math.random().toString(36).slice(-8); // Random string
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(randomPassword, salt);
+
+        const newUser = await User.create({
+            fullName,
+            email,
+            password: hashedPassword,
+            bio: "I am a Recruiter / Guest exploring the app!"
+        });
+
+        const token = generateToken(newUser._id);
+
+        res.json({ success: true, userData: newUser, token, message: "Logged in as Guest" });
+    } catch (error) {
+        console.log("Guest Login Error:", error.message);
+        res.json({ success: false, message: "Guest Login Failed: " + error.message });
+    }
+}
+
 // Controller to check if user is authenticated
 
-export const checkAuth = (req, res)=>{
-    res.json({success: true, user: req.user});
+export const checkAuth = (req, res) => {
+    res.json({ success: true, user: req.user });
 }
 
 // Controller to update user profile datails
 
 export const updateProfile = async (req, res) => {
     try {
-        const {profilePic, bio, fullName} = req.body;
+        const { profilePic, bio, fullName } = req.body;
 
         const userId = req.user._id;
         let updatedUser;
-        if(!profilePic){
-           updatedUser = await User.findByIdAndUpdate(userId, {bio, fullName}, {new: true});
+        if (!profilePic) {
+            updatedUser = await User.findByIdAndUpdate(userId, { bio, fullName }, { new: true });
 
-        }else{
+        } else {
             const upload = await cloudinary.uploader.upload(profilePic);
 
-            updatedUser = await User.findByIdAndUpdate(userId, {profilePic: upload.secure_url, bio, fullName}, {new:true});
+            updatedUser = await User.findByIdAndUpdate(userId, { profilePic: upload.secure_url, bio, fullName }, { new: true });
         }
-        res.json({success: true, user: updatedUser})
+        res.json({ success: true, user: updatedUser })
     } catch (error) {
-        console.log(error.message ,"Can't Update");
-        res.json({success: false, message: error.message})
+        console.log(error.message, "Can't Update");
+        res.json({ success: false, message: error.message })
     }
-    
+
 }
