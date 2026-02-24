@@ -1,7 +1,8 @@
 import cloudinary from "../lib/cloudinary.js";
 import { generateToken } from "../lib/utils.js";
 import User from "../models/user.js";
-import bcrypt from 'bcryptjs'
+import bcrypt from 'bcryptjs';
+import nodemailer from 'nodemailer';
 
 
 
@@ -113,4 +114,43 @@ export const updateProfile = async (req, res) => {
         res.json({ success: false, message: error.message })
     }
 
+}
+
+
+// Route for visitor notification
+export const notifyVisit = async (req, res) => {
+    try {
+        if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+            return res.json({ success: false, message: 'Email config not found, skipping notification.' });
+        }
+
+        const transporter = nodemailer.createTransport({
+            service: 'gmail',
+            auth: {
+                user: process.env.EMAIL_USER,
+                pass: process.env.EMAIL_PASS
+            }
+        });
+
+        const mailOptions = {
+            from: process.env.EMAIL_USER,
+            to: process.env.EMAIL_USER,
+            subject: '🚀 New Visitor Alert - ChatApp!',
+            text: 'Good news! Someone has just opened your ChatApp website.'
+        };
+
+        transporter.sendMail(mailOptions, (error, info) => {
+            if (error) {
+                console.log('Error sending email:', error);
+            } else {
+                console.log('Visit Notification Sent: ' + info.response);
+            }
+        });
+
+        // We respond immediately so we don't slow down the user's initial load time
+        res.json({ success: true, message: 'Notification attempt logged' });
+    } catch (error) {
+        console.log(error);
+        res.json({ success: false, message: 'Notification failed' });
+    }
 }
